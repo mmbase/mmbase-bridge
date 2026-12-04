@@ -9,9 +9,11 @@ See http://www.MMBase.org/license
 */
 
 package org.mmbase.bridge.implementation;
-import org.mmbase.bridge.*;
 import java.util.*;
-import org.mmbase.util.logging.*;
+
+import org.mmbase.bridge.BridgeList;
+import org.mmbase.util.logging.Logger;
+import org.mmbase.util.logging.Logging;
 
 /**
  * A list of objects.
@@ -117,12 +119,45 @@ public class BasicList<E extends Comparable<? super E>> extends AbstractList<E> 
 
     @Override
     public void sort() {
-        Collections.sort(this);
+        Collections.sort(backing, new ObjectComparator());
     }
 
     @Override
     public void sort(Comparator<? super E> comparator) {
-        Collections.sort(this, comparator);
+        Collections.sort(backing, new WrappedComparator(comparator));
+    }
+
+    protected class ObjectComparator implements Comparator<Object> {
+
+        public int compare(Object o1, Object o2) {
+            return convert(o1).compareTo(convert(o2));
+        }
+    }
+
+    protected class WrappedComparator implements Comparator<Object> {
+
+        final Comparator<? super E> comparator;
+
+        public WrappedComparator(Comparator<? super E> comparator) {
+            this.comparator = comparator;
+        }
+
+
+        public int compare(Object o1, Object o2) {
+            E e1 = convert(o1);
+            E e2 = convert(o2);
+            if (comparator == null) {
+                if (e1 != null) {
+                    return e1.compareTo(e2);
+                } else if (e2 != null) {
+                    return -1 * e2.compareTo(e1);
+                } else {
+                    return 0;
+                }
+            } else {
+                return comparator.compare(e1, e2);
+            }
+        }
     }
 
 

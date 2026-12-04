@@ -43,7 +43,6 @@ public abstract class WatchedReloadableModule extends ReloadableModule {
      */
     @Override
     public void onload() {
-        configWatcher.setDelay(10 * 1000);
         configWatcher.start();
         configWatcher.add("modules/" +  configurationPath + ".xml");
     }

@@ -3,7 +3,10 @@
     id="http://www.mmbase.org/bridge/datatypes.xml"
     xmlns="http://www.mmbase.org/xmlns/datatypes"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.mmbase.org/xmlns/datatypes http://www.mmbase.org/xmlns/datatypes.xsd">
+    xsi:schemaLocation="
+    http://www.mmbase.org/xmlns/datatypes https://www.mmbase.org/xmlns/datatypes.xsd
+    http://www.mmbase.org/xmlns/searchquery  https://www.mmbase.org/xmlns/searchquery.xsd
+">
 
   <!-- @version $Id$ -->
 
@@ -233,7 +236,7 @@
 
     <specialization id="eline">
       <description xml:lang="en">
-        A String that may not contain newlines (this is enforced). Practicly this will result in 'input type="text"' form entries.
+        A String that may not contain newlines (this is enforced). Practically this will result in 'input type="text"' form entries.
       </description>
       <!-- enforced line -->
       <pattern value="\A[^\n\r]*\z" />
