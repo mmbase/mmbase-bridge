@@ -12,7 +12,6 @@ package org.mmbase.framework;
 import java.net.*;
 import java.io.*;
 
-import org.apache.commons.io.IOUtils;
 import org.mmbase.util.functions.*;
 import org.mmbase.util.*;
 
@@ -134,7 +133,13 @@ public class ConnectionRenderer extends AbstractRenderer {
             log.debug(fe.getMessage(), fe);
             throw fe;
         } finally {
-            IOUtils.closeQuietly(inputStream, null);
+            if (inputStream != null) {
+                try {
+                    inputStream.close();
+                } catch (IOException ioe) {
+                    log.debug(ioe.getMessage());
+                }
+            }
             if (decorate) {
                 log.debug("Decorating");
                 try {
