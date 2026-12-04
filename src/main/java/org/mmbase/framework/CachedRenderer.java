@@ -201,7 +201,7 @@ public class CachedRenderer extends WrappedRenderer {
         }
     }
 
-    private static final Map<File, Future<Exception>> rendering = new ConcurrentHashMap<File, Future<Exception>>();
+    private static final Map<File, Future<Throwable>> rendering = new ConcurrentHashMap<File, Future<Throwable>>();
 
     /**
      * Renders the wrapped renderer, and writes the result to both a file, and to the writer.
@@ -209,12 +209,12 @@ public class CachedRenderer extends WrappedRenderer {
     protected void renderWrappedAndFile(final File f, final Parameters blockParameters, final Writer w, final RenderHints hints, final Runnable ready) throws FrameworkException, IOException  {
         writeRenderTime(new Date(), w);
 
-        Future<Exception> future = rendering.get(f);
+        Future<Throwable> future = rendering.get(f);
         if (future == null)  {
             final Parameters myBlockParameters = Utils.fixateParameters(blockParameters);
-            future = ThreadPools.jobsExecutor.submit(new Callable<Exception>() {
+            future = ThreadPools.jobsExecutor.submit(new Callable<Throwable>() {
                 @Override
-                    public Exception call() {
+                    public Throwable call() {
                         try {
                             long startTime = System.currentTimeMillis();
                             File tempFile = new File(f + ".busy");
@@ -238,7 +238,7 @@ public class CachedRenderer extends WrappedRenderer {
                                 log.debug("Created " + f);
                             }
                             return null;
-                        } catch (Exception e) {
+                        } catch (Throwable e) {
                             log.error(e.getMessage());
                             return e;
                         }
@@ -252,7 +252,7 @@ public class CachedRenderer extends WrappedRenderer {
         } else {
             log.debug("Joined " + f + "" + future);
         }
-        Exception e;
+        Throwable e;
         try {
             e = future.get(wait, TimeUnit.MILLISECONDS);
             if (e == null) {
@@ -320,6 +320,13 @@ public class CachedRenderer extends WrappedRenderer {
                 }
                 URLConnection connection =  uri.toURL().openConnection();
                 connection.setConnectTimeout(timeout);
+                if (connection instanceof HttpURLConnection) {
+                    HttpURLConnection httpConnection = (HttpURLConnection) connection;
+                    int statusCode = httpConnection.getResponseCode();
+                    if (statusCode != HttpURLConnection.HTTP_OK) {
+                        throw new FrameworkException("The response for " + uri + " returned status code " + statusCode + " (" + httpConnection.getResponseMessage() + ")");
+                    }
+                }
                 String cacheControlHeader = connection.getHeaderField("Cache-Control");
                 if (cacheControlHeader == null) {
                     cacheControlHeader = "";

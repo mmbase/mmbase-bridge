@@ -9,14 +9,17 @@ See http://www.MMBase.org/license
 */
 package org.mmbase.framework;
 
-import java.net.*;
 import java.io.*;
+import java.net.*;
+import java.time.Duration;
 
 import org.mmbase.util.functions.*;
 import org.mmbase.util.*;
 
 import org.mmbase.util.logging.Logger;
 import org.mmbase.util.logging.Logging;
+
+import org.apache.commons.io.IOUtils;
 
 /**
  * A {@link Renderer} implementation based on an external connection. It also supports
@@ -50,7 +53,7 @@ public class ConnectionRenderer extends AbstractRenderer {
 
 
     protected URL url;
-    protected int timeOut = 2000;
+    protected int  timeout = 2000;
     protected String xsl = null;
     protected boolean decorate = true;
 
@@ -65,9 +68,10 @@ public class ConnectionRenderer extends AbstractRenderer {
     public void setXslt(String x) throws MalformedURLException {
         xsl = x;
     }
-    public void setTimeOut(int t) {
-        timeOut = t;
+    public void setTimeout(Duration t) {
+        timeout = (int) t.toMillis();
     }
+
     public void setDecorate(boolean d) {
         decorate = d;
     }
@@ -93,8 +97,8 @@ public class ConnectionRenderer extends AbstractRenderer {
             }
             URL u = getUri(blockParameters, hints).toURL();
             HttpURLConnection connection = (HttpURLConnection) u.openConnection();
-            connection.setConnectTimeout(timeOut);
-            connection.setReadTimeout(timeOut);
+            connection.setConnectTimeout(timeout);
+            connection.setReadTimeout(timeout);
             int responseCode = connection.getResponseCode();
             String contentType = connection.getContentType();
             inputStream = connection.getInputStream();
@@ -109,7 +113,7 @@ public class ConnectionRenderer extends AbstractRenderer {
                         w.write(buf, 0, c);
                     }
                 } else {
-                    URL x = ResourceLoader.getConfigurationRoot().getResource(xsl);
+                    URL x = ResourceLoader.getConfigurationRoot().getConfiguredResource(xsl);
                     Utils.xslTransform(blockParameters, u, inputStream, w, x);
                 }
 

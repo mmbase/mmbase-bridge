@@ -15,9 +15,11 @@ import org.mmbase.bridge.Node;
 import org.mmbase.bridge.mock.MockBuilderReader;
 import org.mmbase.bridge.mock.MockCloudContext;
 import org.mmbase.bridge.util.BridgeCaster;
+import org.mmbase.bridge.util.CloudThreadLocal;
 import org.mmbase.util.transformers.CopyCharTransformer;
 import org.mmbase.util.transformers.Xml;
 
+import java.time.Duration;
 import java.util.*;
 
 import static org.junit.Assert.assertEquals;
@@ -126,6 +128,8 @@ public class CastingTest  {
     @Test
     public void node() {
         Cloud cloud = MockCloudContext.getInstance().getCloud("mmbase");
+        CloudThreadLocal.bind(cloud);
+
         Node news = cloud.getNodeManager("news").createNode();
         news.setStringValue("title", "foobar");
         news.setDateValue("date", new Date(123000));
@@ -177,5 +181,57 @@ public class CastingTest  {
         assertEquals(1000, Casting.toSerializableInputStream(new NullInputStream(1000)).getSize());
     }
 
+    @Test
+    public void duration() {
+        assertEquals(Duration.ofSeconds(1), Casting.toDuration("PT1s"));
+        assertEquals(Duration.ofSeconds(1), Casting.toDuration("PT1S"));
+        assertEquals(Duration.ofMinutes(3), Casting.toDuration("T3M"));
+        assertEquals(Duration.ofSeconds(1), Casting.toDuration("1"));
+        assertEquals(Duration.ofMinutes(1), Casting.toDuration("1M"));
+
+        assertEquals(Duration.ofSeconds(1), Casting.toDuration(1));
+        assertEquals(Duration.ofSeconds(-10), Casting.toDuration("PT-10s"));
+        assertEquals(Duration.ofSeconds(1), Casting.toDuration("1"));
+        assertEquals(Duration.ofSeconds(1), Casting.toDuration(1));
+
+    }
+
+
+
+
+    @Test
+    public void toXMLConcurrently() throws Exception {
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(8);
+        try {
+            List<java.util.concurrent.Future<String>> results = new ArrayList<java.util.concurrent.Future<String>>();
+            for (int i = 0; i < 400; i++) {
+                final int n = i;
+                results.add(executor.submit(new java.util.concurrent.Callable<String>() {
+                    @Override
+                    public String call() {
+                        org.w3c.dom.Document doc = Casting.toXML("<p n='" + n + "'>text <b>" + n + "</b></p>");
+                        return doc.getDocumentElement().getAttribute("n") + ":" + doc.getDocumentElement().getTextContent();
+                    }
+                }));
+            }
+            for (int i = 0; i < results.size(); i++) {
+                assertEquals(i + ":text " + i, results.get(i).get());
+            }
+        } finally {
+            executor.shutdown();
+        }
+    }
+
+    @Test
+    public void toXMLNoXInclude() throws Exception {
+        java.io.File secret = java.io.File.createTempFile("casting", ".txt");
+        try {
+            java.nio.file.Files.write(secret.toPath(), "secret".getBytes("UTF-8"));
+            org.w3c.dom.Document doc = Casting.toXML("<p xmlns:xi='http://www.w3.org/2001/XInclude'><xi:include href='" + secret.toURI() + "' parse='text' /></p>");
+            org.junit.Assert.assertFalse(doc.getDocumentElement().getTextContent().contains("secret"));
+        } finally {
+            secret.delete();
+        }
+    }
 
 }
