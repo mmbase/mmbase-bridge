@@ -10,7 +10,6 @@ See http://www.MMBase.org/license
 
 package org.mmbase.bridge.implementation;
 
-import java.io.Serializable;
 import java.util.*;
 import org.mmbase.bridge.util.Queries;
 import org.mmbase.cache.CachePolicy;
