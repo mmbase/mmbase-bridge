@@ -136,4 +136,58 @@ public class DocumentReaderTest {
             testToDocument(element);
         }
     }
+
+    @Test
+    public void newDocumentBuilder() throws Exception {
+        javax.xml.parsers.DocumentBuilder ns = DocumentReader.newDocumentBuilder(false, false, true);
+        javax.xml.parsers.DocumentBuilder plain = DocumentReader.newDocumentBuilder(false, false, false);
+        assertNotSame(ns, DocumentReader.newDocumentBuilder(false, false, true));
+        assertTrue(ns.isNamespaceAware());
+        assertFalse(plain.isNamespaceAware());
+        assertFalse(ns.isValidating());
+        assertTrue(DocumentReader.newDocumentBuilder(true, true, true).isValidating());
+        assertTrue(ns.isXIncludeAware());
+
+        String xml = "<a xmlns='http://example.org/a'><b /></a>";
+        Element root = ns.parse(new InputSource(new StringReader(xml))).getDocumentElement();
+        assertEquals("http://example.org/a", root.getNamespaceURI());
+        assertEquals("a", root.getLocalName());
+        assertNull(plain.parse(new InputSource(new StringReader(xml))).getDocumentElement().getNamespaceURI());
+    }
+
+
+    @Test
+    public void getDocumentBuilderNotShared() throws Exception {
+        assertNotSame(DocumentReader.getDocumentBuilder(false), DocumentReader.getDocumentBuilder(false));
+        assertNotSame(DocumentReader.getDocumentBuilder(), DocumentReader.getDocumentBuilder());
+    }
+
+    @Test
+    public void parseConcurrently() throws Exception {
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(8);
+        try {
+            java.util.List<java.util.concurrent.Future<String>> results = new java.util.ArrayList<java.util.concurrent.Future<String>>();
+            for (int i = 0; i < 400; i++) {
+                final int n = i;
+                results.add(executor.submit(new java.util.concurrent.Callable<String>() {
+                    @Override
+                    public String call() throws Exception {
+                        StringBuilder xml = new StringBuilder("<root n='" + n + "'>");
+                        for (int j = 0; j < 50; j++) {
+                            xml.append("<child>").append(j).append("</child>");
+                        }
+                        xml.append("</root>");
+                        Document doc = DocumentReader.getDocumentBuilder(false).parse(new InputSource(new StringReader(xml.toString())));
+                        return doc.getDocumentElement().getAttribute("n") + ":" + doc.getDocumentElement().getChildNodes().getLength();
+                    }
+                }));
+            }
+            for (int i = 0; i < results.size(); i++) {
+                assertEquals(i + ":50", results.get(i).get());
+            }
+        } finally {
+            executor.shutdown();
+        }
+    }
+
 }

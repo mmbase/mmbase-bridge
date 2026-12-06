@@ -112,11 +112,14 @@ public interface Renderer {
     /**
      * An URI which may identify the implementation of this Renderer.
      */
-    URI getUri();
+    default URI getUri() {
+        return getUri(Parameters.VOID, null);
+    }
 
     /**
      * Ann URL which may identify a specific rendition
      * @since MMBase-1.9.1
      */
     URI getUri(Parameters blockParameters, RenderHints hints);
+
 }

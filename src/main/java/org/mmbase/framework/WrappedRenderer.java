@@ -60,4 +60,7 @@ public abstract class WrappedRenderer extends AbstractRenderer {
     @Override public java.net.URI getUri(Parameters blockParameters, RenderHints hints) {
         return getWraps().getUri(blockParameters, hints);
     }
+    @Override public java.net.URI getUri() {
+        return getUri(Parameters.VOID, null);
+    }
 }
