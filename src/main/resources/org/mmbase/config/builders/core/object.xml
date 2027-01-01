@@ -2,7 +2,10 @@
 <builder
     xmlns="http://www.mmbase.org/xmlns/builder"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.mmbase.org/xmlns/builder http://www.mmbase.org/xmlns/builder.xsd"
+    xsi:schemaLocation="
+    http://www.mmbase.org/xmlns/builder https://www.mmbase.org/xmlns/builder.xsd
+    http://www.mmbase.org/xmlns/datatypes https://www.mmbase.org/xmlns/datatypes.xsd
+"
     name="object" maintainer="mmbase.org" version="0">
   <class>org.mmbase.module.core.MMObjectBuilder</class>
   <searchage>1000</searchage>
@@ -57,7 +60,7 @@
     <field name="number" state="system">
 
       <descriptions>
-        <description xml:lang="en">Unique objectnumber</description>
+        <description xml:lang="en">Unique object number</description>
         <description xml:lang="nl">Uniek objectnummer</description>
         <description xml:lang="es">Numero unico del objeto</description>
         <description xml:lang="eo">Unika numero de ĉi objekto</description>

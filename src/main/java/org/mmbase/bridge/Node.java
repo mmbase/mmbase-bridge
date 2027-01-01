@@ -952,7 +952,7 @@ public interface Node extends Comparable<Node> {
      * @return a {@link org.mmbase.util.functions.Function} object.
      * @throws NotFoundException if the function does not exist
      */
-    Function<?> getFunction(String functionName);
+    <R> Function<R> getFunction(String functionName);
 
     /**
      * Creates a parameter list for a function.

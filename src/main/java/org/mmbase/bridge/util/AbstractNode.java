@@ -845,7 +845,7 @@ public abstract class AbstractNode implements Node {
 
     @Override
     public FieldValue getFunctionValue(String functionName, List<?> parameters) {
-        Function function = getFunction(functionName);
+        Function<?> function = getFunction(functionName);
         Parameters params = function.createParameters();
         // Always create a new parameters object, which makes it possible to use a Parameters object
         // not created with createParameters too.
@@ -904,7 +904,7 @@ public abstract class AbstractNode implements Node {
 
 
     /**
-     * Based on {@link getFunctions}.
+     * Based on {@link #getFunctions}.
      */
     protected Function<?> getNodeFunction(String functionName) {
         Function<?> fun = getFunctionMap().get(functionName);
