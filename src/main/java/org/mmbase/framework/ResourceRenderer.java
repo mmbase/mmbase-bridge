@@ -92,7 +92,7 @@ public class ResourceRenderer extends AbstractRenderer {
                 }
             } else {
                 /// convert using the xsl and spit out that.
-                URL x = ResourceLoader.getConfigurationRoot().getResource(xsl);
+                URL x = ResourceLoader.getConfigurationRoot().getConfiguredResource(xsl);
                 Utils.xslTransform(blockParameters, loader.getResource(name), is, w, x);
             }
         } catch (IOException ioe) {
