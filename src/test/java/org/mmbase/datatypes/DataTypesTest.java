@@ -10,9 +10,9 @@ See http://www.MMBase.org/license
 
 package org.mmbase.datatypes;
 
-import org.mmbase.bridge.Cloud;
-import org.mmbase.datatypes.util.xml.*;
 import java.util.*;
+import org.junit.*;
+import org.mmbase.datatypes.util.xml.*;
 import org.mmbase.bridge.NodeManager;
 import org.mmbase.bridge.Field;
 import org.mmbase.bridge.Cloud;
@@ -21,11 +21,11 @@ import org.mmbase.bridge.mock.*;
 import org.mmbase.util.*;
 import org.mmbase.util.xml.DocumentReader;
 import org.mmbase.util.xml.XMLWriter;
-
-import org.xml.sax.InputSource;
-import org.w3c.dom.*;
 import org.w3c.dom.Node;
-import org.junit.*;
+import org.w3c.dom.NodeList;
+import org.w3c.dom.*;
+import org.xml.sax.InputSource;
+
 import static org.junit.Assert.*;
 
 /**
@@ -39,6 +39,7 @@ public class DataTypesTest  {
     @BeforeClass
     public static void setUp() throws Exception {
         LocalizedString.setDefault(new Locale("da"));
+        System.setProperty("mmbase.defaultcloudcontext", "mock:local");
         DataTypes.initialize();
         MockCloudContext.getInstance().addCore();
         MockCloudContext.getInstance().addNodeManagers(MockBuilderReader.getBuilderLoader().getChildResourceLoader("tests"));
@@ -456,9 +457,15 @@ public class DataTypesTest  {
 
     @Test
     public void dataTypeOfAnotherField() {
-        NodeManager aa = MockCloudContext.getInstance().getCloud("mmbase").getNodeManager("aa");
-        NodeManager datatypes = MockCloudContext.getInstance().getCloud("mmbase").getNodeManager("datatypes");
-        assertEquals(aa.getField("datatypesstring").getDataType(), datatypes.getField("string").getDataType());
+
+        Cloud cloud = MockCloudContext.getInstance().getCloud("mmbase");
+        CloudThreadLocal.bind(cloud);
+        NodeManager aa = cloud.getNodeManager("aa");
+        NodeManager datatypes = cloud.getNodeManager("datatypes");
+        assertEquals(
+            aa.getField("datatypesstring").getDataType(),
+            datatypes.getField("string").getDataType()
+        );
         assertEquals(datatypes.getField("aaname").getDataType(), aa.getField("name").getDataType());
         System.out.println(aa.getField("datatypesstring") + "==" + datatypes.getField("string"));
 

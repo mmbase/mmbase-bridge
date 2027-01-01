@@ -10,13 +10,16 @@ See http://www.MMBase.org/license
 
 package org.mmbase.bridge.mock;
 
-import org.mmbase.bridge.mock.MockCloudContext;
-import org.mmbase.bridge.mock.MockBuilderReader;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
 import org.mmbase.bridge.*;
-import org.mmbase.bridge.util.*;
+import org.mmbase.bridge.util.NodeMap;
+import org.mmbase.bridge.util.Queries;
 import org.mmbase.datatypes.*;
-import java.util.*;
-import org.junit.*;
+
 import static org.junit.Assert.*;
 
 

@@ -24,6 +24,9 @@ public class BridgeCaster implements Caster {
         if (type.equals(Node.class)) {
             try {
                 if (cloud == null) {
+                    cloud = CloudThreadLocal.currentCloud();
+                }
+                if (cloud == null) {
                     if (anonymousCloud == null || ! anonymousCloud.getUser().isValid()) {
                         anonymousCloud = ContextProvider.getDefaultCloudContext().getCloud("mmbase");
                     }
